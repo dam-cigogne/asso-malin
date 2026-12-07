@@ -115,7 +115,7 @@ html,body{margin:0;height:100%;background:#1e1b4b;color:#fff;font-family:-apple-
 <div id="st"></div><button id="fs">⛶ Plein écran</button>
 <script>
 (function(){
-var API=(function(d){try{var m=/[?&]s=([^&#]+)/.exec(location.search);if(m){var u=decodeURIComponent(m[1]);if(/^https:\/\/[a-z0-9.-]+(\/[^\s?#]*)?$/i.test(u))return u.replace(/\/+$/,'')}}catch(e){}return d})('');
+var API=(function(d){try{var m=/[?&]s=([^&#]+)/.exec(location.search);if(m){var u=decodeURIComponent(m[1]);if(/^https:\/\/[a-z0-9.-]+(\/[^\s?#]*)?$/i.test(u))return u.replace(/\/+$/,'')}}catch(e){}return d})('https://asso-malin.dam-cigogne.workers.dev');
 var TV=/[?&]tv=1/.test(location.search),A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',$=function(i){return document.getElementById(i)};
 if(TV)$('fs').style.display='none';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}

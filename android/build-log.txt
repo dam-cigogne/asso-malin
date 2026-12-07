@@ -1,0 +1,11 @@
+Fabrication du 07/12/2026 17:54 UTC – run 1 – résultat : success
+build-tools : /usr/local/lib/android/sdk/build-tools/37.0.0
+plateforme  : /usr/local/lib/android/sdk/platforms/android-37.2-beta3/android.jar
+version     : 1.1
+Note: src/fr/assomalin/ecran/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+V3.0 Signer: certificate DN: CN=Asso malin Ecran
+V3.0 Signer: certificate SHA-256 digest: baa2c0d401a0d0bdf76c979aa065fe0a7ee9accd0d1ee24c24807188ac284bc9
+V3.0 Signer: certificate SHA-1 digest: 73cd917dd9949c9c028f75908fb6b2f89c38dff8
+-rw-r--r-- 1 runner runner 57924 Dec  7 17:54 ../ecran.apk
+OK : appli fabriquée

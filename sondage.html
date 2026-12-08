@@ -93,6 +93,7 @@ crypto.subtle.digest('SHA-256',new TextEncoder().encode('agd-sdpub:'+ID)).then(f
  if(D.gone||Date.now()>=stop){fin('<div class="ok"><b>🔒</b><h2>Ce sondage est terminé</h2><p>Merci de ton intérêt ! Les réponses ne sont plus acceptées.</p></div>');return}
  VT=D.ty==='v';if(VT){D.mode='a';(D.Q||[]).forEach(function(q){q.k='u';q.o=(q.o||[]).concat(['Vote blanc'])})}
  if(!VT&&D.u1==='lk'&&!TOK&&!PV){fin('<h2>🔒 Lien personnel nécessaire</h2><p>Pour ce sondage, chaque personne a <b>son propre lien</b> (une seule réponse par personne), envoyé par le bureau par SMS ou WhatsApp. Ouvre le lien que tu as reçu.</p>');return}
+ if(!VT&&D.u1==='lk'){D.mode='a'}/* le lien perso dit déjà qui répond : pas besoin d’écrire son nom */
  if(VT&&(D.el==='cot'||D.el==='all')&&!TOK&&!PV){fin('<h2>🗳 Lien personnel nécessaire</h2><p>Pour ce vote, chaque électeur a <b>son propre lien</b>, envoyé par le bureau (SMS ou WhatsApp). Ouvre le lien que tu as reçu.</p>');return}
  if(done()&&!PV){fin(VT?'<div class="ok"><b>🗳</b><h2>Tu as déjà voté</h2><p>Merci ! On ne vote qu’une fois.</p></div>':'<div class="ok"><b>✅</b><h2>Tu as déjà répondu</h2><p>Merci ! Une seule réponse par téléphone.</p></div>');return}
  draw()}).catch(function(){fin('<h2>Pas de connexion</h2><p>Vérifie ta connexion internet, puis recharge la page.</p>')});

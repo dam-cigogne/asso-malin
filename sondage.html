@@ -103,7 +103,7 @@ function draw(){var Q=D.Q||[],m=D.mode||'c',o='';
  if(!VT&&D.u1==='lk')o+='<p class="pv" style="background:#ede9fe;color:#4c1d95">🔒 Ce lien est à toi : une seule réponse possible. Ne le transfère pas.</p>';
  if(VT)o+='<p class="pv" style="background:#ede9fe;color:#4c1d95">🔒 Vote à bulletin secret : le bureau sait que tu as voté, jamais pour qui. Choisis une réponse par poste (ou vote blanc).</p>'+(D.el==='ag'&&!TOK?'<label for="cd">Ton code de vote <small>(sur ton papier)</small></label><input id="cd" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em;font-weight:800">':'');
  else if(m!=='a')o+='<label for="nm">Ton nom'+(m==='c'?' <small>(facultatif : tu peux rester anonyme)</small>':' <small>(obligatoire)</small>')+'</label><input id="nm" maxlength="60" autocomplete="name">';
- else o+='<p class="mut">🕶️ Sondage anonyme : ton nom n’est pas demandé.</p>';
+ else if(D.u1!=='lk')o+='<p class="mut">🕶️ Sondage anonyme : ton nom n’est pas demandé.</p>';
  Q.forEach(function(q,i){o+='<div class="q"><h3>'+(i+1)+'. '+E(q.t)+'</h3>';
   if(q.k==='u'||q.k==='yn'||q.k==='m'){var O=q.k==='yn'?['Oui','Non']:(q.o||[]);o+='<div class="seg" data-q="'+i+'" data-k="'+q.k+'">'+O.map(function(x){return '<button type="button" data-v="'+E(x)+'">'+E(x)+'</button>'}).join('')+'</div>'+(q.k==='m'?'<p class="mut" style="margin:.3rem 0 0">Plusieurs choix possibles.</p>':'')}
   else if(q.k==='st')o+='<div class="stars" data-q="'+i+'">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-v="'+n+'" aria-label="'+n+' étoile'+(n>1?'s':'')+'">★</button>'}).join('')+'</div>';

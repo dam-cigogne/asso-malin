@@ -92,11 +92,14 @@ crypto.subtle.digest('SHA-256',new TextEncoder().encode('agd-sdpub:'+ID)).then(f
  try{fxStart(D.ti||'sondage')}catch(e){}
  if(D.gone||Date.now()>=stop){fin('<div class="ok"><b>🔒</b><h2>Ce sondage est terminé</h2><p>Merci de ton intérêt ! Les réponses ne sont plus acceptées.</p></div>');return}
  VT=D.ty==='v';if(VT){D.mode='a';(D.Q||[]).forEach(function(q){q.k='u';q.o=(q.o||[]).concat(['Vote blanc'])})}
+ if(!VT&&D.u1==='lk'&&!TOK&&!PV){fin('<h2>🔒 Lien personnel nécessaire</h2><p>Pour ce sondage, chaque personne a <b>son propre lien</b> (une seule réponse par personne), envoyé par le bureau par SMS ou WhatsApp. Ouvre le lien que tu as reçu.</p>');return}
  if(VT&&(D.el==='cot'||D.el==='all')&&!TOK&&!PV){fin('<h2>🗳 Lien personnel nécessaire</h2><p>Pour ce vote, chaque électeur a <b>son propre lien</b>, envoyé par le bureau (SMS ou WhatsApp). Ouvre le lien que tu as reçu.</p>');return}
  if(done()&&!PV){fin(VT?'<div class="ok"><b>🗳</b><h2>Tu as déjà voté</h2><p>Merci ! On ne vote qu’une fois.</p></div>':'<div class="ok"><b>✅</b><h2>Tu as déjà répondu</h2><p>Merci ! Une seule réponse par téléphone.</p></div>');return}
  draw()}).catch(function(){fin('<h2>Pas de connexion</h2><p>Vérifie ta connexion internet, puis recharge la page.</p>')});
 function draw(){var Q=D.Q||[],m=D.mode||'c',o='';
  if(PV)o+='<p class="pv">👁 Aperçu : c’est ce que voit la personne. Les réponses ne sont pas envoyées.</p>';
+ if(!VT&&D.u1==='nm')o+='<p class="pv" style="background:#ede9fe;color:#4c1d95">👤 Une seule réponse par personne : si ton nom a déjà répondu, seule la première réponse compte.</p>';
+ if(!VT&&D.u1==='lk')o+='<p class="pv" style="background:#ede9fe;color:#4c1d95">🔒 Ce lien est à toi : une seule réponse possible. Ne le transfère pas.</p>';
  if(VT)o+='<p class="pv" style="background:#ede9fe;color:#4c1d95">🔒 Vote à bulletin secret : le bureau sait que tu as voté, jamais pour qui. Choisis une réponse par poste (ou vote blanc).</p>'+(D.el==='ag'&&!TOK?'<label for="cd">Ton code de vote <small>(sur ton papier)</small></label><input id="cd" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em;font-weight:800">':'');
  else if(m!=='a')o+='<label for="nm">Ton nom'+(m==='c'?' <small>(facultatif : tu peux rester anonyme)</small>':' <small>(obligatoire)</small>')+'</label><input id="nm" maxlength="60" autocomplete="name">';
  else o+='<p class="mut">🕶️ Sondage anonyme : ton nom n’est pas demandé.</p>';

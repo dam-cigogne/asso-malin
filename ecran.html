@@ -141,13 +141,17 @@ function zm(pid){if((pid||'')!==AU.lz){AU.lz=pid||'';if(pid)try{fx('zoom')}catch
    bruitages selon la diapo ; ambiance, volumes et coupure pilotés depuis la télécommande */
 var AU={c:null,mv:4,fv:7,x:0,on:0,a:'piano',u:'',nb:0,bar:0,tm:null,duck:1,dt:null,ln:-1,lr:-1,lz:'',nz:null,el:null};
 var AU_A=['piano','lounge','fete','funk','noel','zen','radio'];
+/* 2.82.340 : vrais bruitages enregistrés (SoundKit, licence CC0, dossier sons/) ; le son synthétisé ne sert que s’ils ne sont pas encore chargés */
+var AU_SF={roulement:1,cymbale:1,fanfare:1,'fanfare-courte':1,applaudissements:1,paillettes:1,suspense:1,harpe:1,souffle:1,pop:1,zoom:1,ouverture:1},AU_B={};
+function auLoad(){Object.keys(AU_SF).forEach(function(k){try{fetch('sons/'+k+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){AU.c.decodeAudioData(b,function(buf){AU_B[k]=buf},function(){})}).catch(function(){})}catch(e){}})}
+function auPlay(k,t,v){var b=AU_B[k];if(!b||!AU.c)return 0;var s=AU.c.createBufferSource(),g=AU.c.createGain();s.buffer=b;g.gain.value=v==null?1:v;s.connect(g);g.connect(AU.fg);s.start(t||AU.c.currentTime);return b.duration}
 function auM(m){return 440*Math.pow(2,(m-69)/12)}
 function auInit(){if(AU.c)return AU.c;var K=window.AudioContext||window.webkitAudioContext;if(!K)return null;var c;try{c=new K()}catch(e){return null}AU.c=c;
  AU.ms=c.createGain();AU.ms.connect(c.destination);AU.mg=c.createGain();AU.fg=c.createGain();AU.mg.gain.value=0;AU.fg.gain.value=0;
  var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;AU.lp=lp;var dl=c.createDelay(1);dl.delayTime.value=.375;var fb=c.createGain();fb.gain.value=.28;var wet=c.createGain();wet.gain.value=.3;AU.wet=wet;
  AU.mg.connect(lp);lp.connect(AU.ms);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AU.ms);AU.fg.connect(AU.ms);
  var n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;AU.nz=b;
- ['keydown','click','touchstart','pointerdown'].forEach(function(ev){document.addEventListener(ev,auWake,true)});auVol();return c}
+ ['keydown','click','touchstart','pointerdown'].forEach(function(ev){document.addEventListener(ev,auWake,true)});auLoad();auVol();return c}
 function auWake(){if(AU.c&&AU.c.state!=='running'){try{AU.c.resume()}catch(e){}}auRadio();setTimeout(auBadge,300)}
 function auBadge(){var b=$('aub'),need=AU.on&&AU.c&&AU.c.state!=='running'&&!AU.x&&(AU.mv>0||AU.fv>0);if(!need){if(b)b.style.display='none';return}
  if(!b){b=document.createElement('div');b.id='aub';b.style.cssText='position:fixed;top:1.2vh;right:1.2vw;z-index:2147483003;padding:.6em 1em;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 clamp(.85rem,1.6vw,1.2rem) system-ui';b.textContent=TV?'🔊 Appuie sur ▲ ou ▼ (télécommande de la TV) pour activer le son':'🔊 Touche l’écran ou appuie sur une touche pour activer le son';document.body.appendChild(b)}b.style.display='block'}
@@ -181,7 +185,11 @@ var AU_S={
 function auBar(t){var f=AU_S[AU.a]||AU_S.piano,L=f(AU.mg,t,AU.bar);AU.bar++;return L}
 function auLoop(){if(!AU.c)return;var now=AU.c.currentTime;if(AU.nb<now)AU.nb=now+.1;if(AU.on&&!AU.x&&AU.mv>0&&AU.a!=='radio'&&AU.c.state==='running'){while(AU.nb<now+2.5){AU.nb+=auBar(AU.nb)}}else AU.nb=now+.1;auRadio()}
 /* bruitages */
-function fx(k){if(!AU.c||!AU.on||AU.x||AU.fv<=0||AU.c.state!=='running')return;var c=AU.c,t=c.currentTime+.03,g=AU.fg,i;
+function fx(k){if(!AU.c||!AU.on||AU.x||AU.fv<=0||AU.c.state!=='running')return;var c=AU.c,t=c.currentTime+.03,g=AU.fg,i,L;
+ var R={pop:['pop',.7,0],slide:['souffle',.45,0],zoom:['zoom',.8,2],chap:['harpe',.9,3],intro:['ouverture',.9,2.5],tease:['suspense',.9,3],reveal:['paillettes',.85,4],podium:['fanfare-courte',.9,4.5],clap:['applaudissements',.85,4],end:['applaudissements',.95,5]}[k];
+ if(R&&(L=auPlay(R[0],t,R[1]))){if(R[2])auDuck(R[2]);return}
+ if(k==='drum'&&(L=auPlay('roulement',t,.95))){auPlay('cymbale',t+L-.12,.9);auDuck(L+3);return}
+ if(k==='win'&&(L=auPlay('fanfare',t,1))){auPlay('applaudissements',t+Math.min(L,2.2),.75);auDuck(L+4);return}
  if(k==='pop'){auT(g,'sine',660,t,.14,.35,.005,.12,1320)}
  else if(k==='slide'){auN(g,t,.35,.18,'bandpass',500,1.2,2500,.08)}
  else if(k==='zoom'){auN(g,t,.5,.25,'bandpass',300,1.5,3500,.15);auT(g,'sine',523,t+.25,.6,.15,.01,.5)}

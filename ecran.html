@@ -140,6 +140,7 @@ function zm(pid){if((pid||'')!==AU.lz){AU.lz=pid||'';if(pid)try{fx('zoom')}catch
 /* 2.82.338-340 : ambiance sonore de la réunion, synthétisée (aucun fichier, aucun droit d'auteur) ou webradio choisie ;
    bruitages selon la diapo ; ambiance, volumes et coupure pilotés depuis la télécommande */
 var AU={c:null,mv:4,fv:7,x:0,on:0,a:'piano',u:'',nb:0,bar:0,tm:null,duck:1,dt:null,ln:-1,lr:-1,lz:'',nz:null,el:null};
+var ECR_V='2.82.343';
 var AU_A=['piano','lounge','fete','funk','noel','zen','radio'];
 /* 2.82.340 : vrais bruitages enregistrés (SoundKit, licence CC0, dossier sons/) ; le son synthétisé ne sert que s’ils ne sont pas encore chargés */
 var AU_SF={roulement:1,cymbale:1,fanfare:1,'fanfare-courte':1,applaudissements:1,paillettes:1,suspense:1,harpe:1,souffle:1,pop:1,zoom:1,ouverture:1},AU_B={};
@@ -153,13 +154,13 @@ function auInit(){if(AU.c)return AU.c;var K=window.AudioContext||window.webkitAu
  var n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;AU.nz=b;
  ['keydown','click','touchstart','pointerdown'].forEach(function(ev){document.addEventListener(ev,auWake,true)});auLoad();auVol();return c}
 function auWake(){if(AU.c&&AU.c.state!=='running'){try{AU.c.resume()}catch(e){}}auRadio();setTimeout(auBadge,300)}
-function auBadge(){var b=$('aub'),need=AU.on&&AU.c&&AU.c.state!=='running'&&!AU.x&&(AU.mv>0||AU.fv>0);if(!need){if(b)b.style.display='none';return}
- if(!b){b=document.createElement('div');b.id='aub';b.style.cssText='position:fixed;top:1.2vh;right:1.2vw;z-index:2147483003;padding:.6em 1em;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 clamp(.85rem,1.6vw,1.2rem) system-ui';b.textContent=TV?'🔊 Appuie sur ▲ ou ▼ (télécommande de la TV) pour activer le son':'🔊 Touche l’écran ou appuie sur une touche pour activer le son';document.body.appendChild(b)}b.style.display='block'}
+function auBadge(){var b=$('aub'),need=AU.on&&!AU.x&&((AU.c&&AU.c.state!=='running'&&(AU.mv>0||AU.fv>0))||(AU.rb&&AU.a==='radio'));if(!need){if(b)b.style.display='none';return}
+ if(!b){b=document.createElement('div');b.id='aub';b.style.cssText='position:fixed;top:1.2vh;right:1.2vw;z-index:2147483003;padding:.6em 1em;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 clamp(.85rem,1.6vw,1.2rem) system-ui';b.textContent=TV?'🔊 Appuie sur ▲ ou ▼ (télécommande de la TV) pour activer le son':'🔊 Touche l’écran ou appuie sur une touche pour activer le son';document.body.appendChild(b)}if(AU.rb&&AU.a==='radio')b.textContent=TV?'📻 Appuie sur ▲ ou ▼ (télécommande de la TV) pour lancer la radio':'📻 Touche l’écran pour lancer la radio';b.style.display='block'}
 function auVol(){if(!AU.c)return;var t=AU.c.currentTime,m=(AU.x||!AU.on)?0:1,syn=AU.a!=='radio'?1:0;AU.mg.gain.setTargetAtTime(m*syn*AU.mv/10*1.7*({piano:1.3,lounge:1,fete:.8,funk:1,noel:1.6,zen:1.8}[AU.a]||1)*AU.duck,t,.4);AU.fg.gain.setTargetAtTime(m*AU.fv/10,t,.05);
  AU.lp.frequency.setTargetAtTime(/^(fete|funk|noel)$/.test(AU.a)?9000:2400,t,.1);AU.wet.gain.setTargetAtTime(AU.a==='zen'?.5:/^(fete|funk)$/.test(AU.a)?.12:.3,t,.1);
  if(AU.el){try{AU.el.volume=Math.max(0,Math.min(1,m*AU.mv/10*AU.duck))}catch(e){}}auRadio()}
 function auRadio(){var want=AU.on&&!AU.x&&AU.a==='radio'&&AU.u&&AU.mv>0;if(!want){if(AU.el&&!AU.el.paused)try{AU.el.pause()}catch(e){}return}
- if(!AU.el){AU.el=new Audio();AU.el.loop=true;AU.el.preload='auto'}if(AU.el.getAttribute('src')!==AU.u){AU.el.setAttribute('src',AU.u)}if(AU.el.paused){var p=AU.el.play();if(p&&p.catch)p.catch(function(){})}}
+ if(!AU.el){AU.el=new Audio();AU.el.loop=true;AU.el.preload='auto';AU.el.addEventListener('playing',function(){var w=AU.rb;AU.rb=0;auBadge();auLbl('📻 Radio en lecture')});AU.el.addEventListener('error',function(){if(AU.a==='radio')auLbl('📻 Radio injoignable : choisis-en une autre')})}if(AU.el.getAttribute('src')!==AU.u){AU.el.setAttribute('src',AU.u)}if(AU.el.paused){var p=AU.el.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='NotAllowedError'){AU.rb=1;auBadge()}})}}
 function auDuck(s){AU.duck=.25;auVol();clearTimeout(AU.dt);AU.dt=setTimeout(function(){AU.duck=1;auVol()},s*1000)}
 function auT(dst,ty,f,t,du,v,at,rl,f2){var c=AU.c,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+du);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setValueAtTime(v,t+Math.max(at,du-rl));g.gain.linearRampToValueAtTime(0.0001,t+du);o.connect(g);g.connect(dst);o.start(t);o.stop(t+du+.05)}
 function auP(dst,ty,f,t,du,v){var c=AU.c,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(0.0001,t+du);o.connect(g);g.connect(dst);o.start(t);o.stop(t+du+.05)}
@@ -217,12 +218,12 @@ function tick(){if(busy||!API)return;busy=1;var p=(K&&K.c===C)?Promise.resolve(K
   if(P&&P.t!==LT){LT=P.t;LS=Date.now()}/* horloge du dongle souvent fausse : on mesure 6 h sans nouvelle depuis la dernière mise à jour reçue, avec l’horloge de l’écran seulement */
   if(!P||!P.on||Date.now()-LS>6*3600e3){idle();return}
   var q=(P.v!==V)?get(K.id).then(function(S){if(S&&Array.isArray(S.S)){document.querySelector('#odp .odp-tr').innerHTML=S.S.join('');N=S.S.length;V=P.v;document.title=S.ti||'Écran de réunion';loadPh()}}):Promise.resolve();
-  return q.then(function(){on=1;$('idle').style.display='none';$('odp').style.display='block';try{auSet(P.au)}catch(e){}try{var EV='2.82.342',av=String(P.av||'');if(/^\d+\.\d+\.\d+$/.test(av)&&av.split('.').map(Number).reduce(function(r,x,i){return r||(x-+EV.split('.')[i])},0)>0&&ls('ecr-up')!==av){ls('ecr-up',av);location.replace(location.pathname+'?'+(TV?'tv=1&':'')+(location.search.match(/[?&]s=[^&]+/)?location.search.match(/[?&](s=[^&]+)/)[1]+'&':'')+'v='+encodeURIComponent(av));return}}catch(e){}go(+P.n||0,+P.r||0);zm(/^[a-z0-9-]{1,40}$/i.test(P.z||'')?P.z:'')})
+  return q.then(function(){on=1;$('idle').style.display='none';$('odp').style.display='block';try{auSet(P.au)}catch(e){}try{var EV=ECR_V,av=String(P.av||'');if(/^\d+\.\d+\.\d+$/.test(av)&&av.split('.').map(Number).reduce(function(r,x,i){return r||(x-+EV.split('.')[i])},0)>0&&ls('ecr-up')!==av){ls('ecr-up',av);location.replace(location.pathname+'?'+(TV?'tv=1&':'')+(location.search.match(/[?&]s=[^&]+/)?location.search.match(/[?&](s=[^&]+)/)[1]+'&':'')+'v='+encodeURIComponent(av));return}}catch(e){}go(+P.n||0,+P.r||0);zm(/^[a-z0-9-]{1,40}$/i.test(P.z||'')?P.z:'')})
  }).then(function(){fail=0;$('st').textContent=''},function(e){fail++;if(fail>2)$('st').textContent='⚠️ Pas de connexion… ('+String(e&&e.message||e).slice(0,40)+')'}).then(function(){busy=0})}
 $('nw').onclick=function(){C=newCode();K=null;V=0;show()};
 $('fs').onclick=function(){try{document.documentElement.requestFullscreen()}catch(e){}};
 if(!API){$('idle').innerHTML='<h1>📺 Écran de réunion</h1><p>Lien incomplet : ouvre cet écran depuis l’appli (🎮 Télécommande › lien de l’écran).</p>'}
-else{show();$('srv').textContent=API.replace(/^https:\/\//,'');tick();setInterval(tick,1500)}
+else{show();$('srv').textContent=API.replace(/^https:\/\//,'')+' · version '+ECR_V;tick();setInterval(tick,1500)}
 try{if(navigator.wakeLock){var wl=function(){navigator.wakeLock.request('screen').catch(function(){})};wl();document.addEventListener('visibilitychange',function(){if(!document.hidden)wl()})}}catch(e){}
 })();
 </script></body></html>

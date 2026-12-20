@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
+        s.setMediaPlaybackRequiresUserGesture(false); // 2.82.339 : musique et bruitages de la réunion sans devoir appuyer sur une touche
         web.setWebViewClient(new WebViewClient());
         web.setBackgroundColor(0xFF1E1B4B);
         setContentView(web);
